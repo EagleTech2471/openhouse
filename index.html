@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Open House — M/J U.S. History Advanced</title>
+<style>
+  :root{
+    --navy:#1F2A44;
+    --teal:#0E7C86;
+    --ink:#222222;
+    --muted:#555555;
+    --line:#e2e8f0;
+    --bg:#f1f4f8;
+    --card:#ffffff;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:"Segoe UI",system-ui,-apple-system,"Noto Sans","Noto Sans Arabic","Noto Sans SC","Noto Sans Devanagari","Noto Sans Tamil","Noto Sans Telugu","Noto Sans Gujarati",Roboto,Arial,sans-serif;
+    line-height:1.55;
+    -webkit-text-size-adjust:100%;
+  }
+  .wrap{max-width:760px;margin:0 auto;padding:16px;}
+
+  /* language bar */
+  .langbar{
+    display:flex;align-items:center;gap:10px;
+    background:var(--card);border:1px solid var(--line);border-radius:12px;
+    padding:10px 12px;margin-bottom:14px;position:sticky;top:8px;z-index:5;
+    box-shadow:0 1px 3px rgba(31,42,68,.06);
+  }
+  .langbar .globe{font-size:20px;line-height:1;}
+  .langbar label{font-size:13px;font-weight:600;color:var(--muted);white-space:nowrap;}
+  .langbar select{
+    flex:1;font-size:16px;padding:9px 10px;border:1px solid var(--line);
+    border-radius:9px;background:#fff;color:var(--ink);appearance:none;
+    -webkit-appearance:none;font-family:inherit;
+  }
+  .langbar select:focus{outline:2px solid var(--teal);outline-offset:1px;}
+
+  /* card */
+  .sheet{background:var(--card);border-radius:14px;overflow:hidden;
+    box-shadow:0 2px 10px rgba(31,42,68,.08);border:1px solid var(--line);}
+  .band{background:var(--navy);color:#fff;padding:20px 22px;}
+  .band .eyebrow{font-size:12.5px;font-weight:700;letter-spacing:.06em;
+    text-transform:uppercase;color:#c9d3e0;margin:0 0 6px;}
+  .band h1{margin:0;font-size:26px;font-weight:800;letter-spacing:.2px;}
+  .band .course{margin:6px 0 0;font-size:13.5px;color:#c9d3e0;}
+
+  .info{display:flex;flex-wrap:wrap;gap:6px 26px;padding:16px 22px;
+    border-bottom:1px solid var(--line);}
+  .info .item{font-size:15px;}
+  .info .k{font-weight:700;color:var(--navy);}
+  .info .v{color:#222;}
+
+  .body{padding:6px 22px 22px;}
+  .section h2{font-size:14px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;
+    color:var(--navy);margin:20px 0 8px;padding-bottom:6px;border-bottom:2px solid var(--teal);}
+  .section p{margin:0;font-size:16px;color:#222;}
+  ul.supplies{margin:6px 0 0;padding-inline-start:22px;}
+  ul.supplies li{font-size:16px;margin:0 0 6px;}
+
+  .foot{padding:14px 22px 20px;color:var(--muted);font-size:13px;
+    display:flex;align-items:center;gap:8px;border-top:1px solid var(--line);}
+  .foot .dot{color:var(--teal);font-weight:800;}
+
+  /* RTL */
+  .sheet[dir="rtl"] .band,
+  .sheet[dir="rtl"] .info,
+  .sheet[dir="rtl"] .body,
+  .sheet[dir="rtl"] .foot{text-align:right;}
+  .sheet[dir="rtl"] ul.supplies{padding-inline-start:0;padding-inline-end:22px;}
+
+  .disclaimer{margin:12px 4px 4px;font-size:12.5px;line-height:1.5;color:var(--muted);
+    font-style:italic;}
+
+  @media (max-width:480px){
+    .band h1{font-size:22px;}
+    .info{gap:4px 18px;}
+    .section p, ul.supplies li{font-size:15.5px;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="langbar">
+    <span class="globe" aria-hidden="true">🌐</span>
+    <label for="lang" id="langLabel">Language</label>
+    <select id="lang" aria-label="Choose language"></select>
+  </div>
+
+  <div class="sheet" id="sheet" dir="ltr" lang="en">
+    <div class="band">
+      <p class="eyebrow"><span id="school">Liberty Middle School</span> &nbsp;|&nbsp; <span id="oh">Open House</span> 2026–2027</p>
+      <h1>M/J U.S. History Advanced</h1>
+      <p class="course">Course #2100020</p>
+    </div>
+    <div class="info">
+      <span class="item"><span class="k" id="kTeacher">Teacher</span>: <span class="v">Mr. Rivera</span></span>
+      <span class="item"><span class="k" id="kRoom">Room</span>: <span class="v">309</span></span>
+      <span class="item"><span class="k" id="kEmail">Email</span>: <span class="v" dir="ltr">juang.rivera@hcps.net</span></span>
+    </div>
+    <div class="body">
+      <div class="section">
+        <h2 id="hDesc">Course Description</h2>
+        <p id="desc"></p>
+      </div>
+      <div class="section">
+        <h2 id="hSup">Supplies to Bring</h2>
+        <ul class="supplies" id="supplies"></ul>
+      </div>
+    </div>
+    <div class="foot"><span class="dot">●</span> <span id="footText">Liberty Middle School — Go Eagles!</span></div>
+  </div>
+
+  <p class="disclaimer" id="disclaimer"></p>
+
+</div>
+
+<script>
+// Proper nouns kept constant across languages: school name, course title,
+// course number, teacher name, room number, email.
+const T = {
+  en:{name:"English",dir:"ltr",oh:"Open House",teacher:"Teacher",room:"Room",email:"Email",
+    hDesc:"Course Description",hSup:"Supplies to Bring",lang:"Language",foot:"Liberty Middle School — Go Eagles!",
+    desc:"A survey of American history from exploration and colonization through Reconstruction after the Civil War. Students analyze the people, events, and ideas that shaped the United States and build strong historical-thinking and primary-source skills at an advanced level of rigor.",
+    sup:["1-inch binder","Loose-leaf paper (wide or college ruled)","Common items students already carry across classes: pencils, erasers, a handheld sharpener, colored pencils, and pens (no separate pouch needed just for this class)"]},
+
+  es:{name:"Español (Spanish)",dir:"ltr",oh:"Casa Abierta",teacher:"Maestro",room:"Salón",email:"Correo electrónico",
+    hDesc:"Descripción del curso",hSup:"Materiales que traer",lang:"Idioma",foot:"Liberty Middle School — ¡Vamos, Eagles!",
+    desc:"Un recorrido por la historia de Estados Unidos, desde la exploración y la colonización hasta la Reconstrucción después de la Guerra Civil. Los estudiantes analizan las personas, los acontecimientos y las ideas que formaron a Estados Unidos y desarrollan sólidas habilidades de pensamiento histórico y de análisis de fuentes primarias a un nivel avanzado de rigor.",
+    sup:["Carpeta de 1 pulgada","Hojas sueltas (rayado ancho o universitario)","Artículos comunes que los estudiantes ya llevan a sus clases: lápices, borradores, un sacapuntas de mano, lápices de colores y bolígrafos (no se necesita un estuche aparte solo para esta clase)"]},
+
+  pt:{name:"Português (Portuguese)",dir:"ltr",oh:"Portas Abertas",teacher:"Professor",room:"Sala",email:"E-mail",
+    hDesc:"Descrição do curso",hSup:"Materiais para trazer",lang:"Idioma",foot:"Liberty Middle School — Vamos, Eagles!",
+    desc:"Um panorama da história dos Estados Unidos, da exploração e colonização até a Reconstrução após a Guerra Civil. Os alunos analisam as pessoas, os acontecimentos e as ideias que moldaram os Estados Unidos e desenvolvem sólidas habilidades de pensamento histórico e de análise de fontes primárias em um nível avançado de rigor.",
+    sup:["Fichário de 1 polegada","Folhas avulsas (pautado largo ou universitário)","Itens comuns que os alunos já levam para as aulas: lápis, borrachas, um apontador manual, lápis de cor e canetas (não é necessário um estojo separado só para esta aula)"]},
+
+  fr:{name:"Français (French)",dir:"ltr",oh:"Portes ouvertes",teacher:"Enseignant",room:"Salle",email:"Courriel",
+    hDesc:"Description du cours",hSup:"Fournitures à apporter",lang:"Langue",foot:"Liberty Middle School — Allez les Eagles !",
+    desc:"Un survol de l’histoire des États-Unis, de l’exploration et de la colonisation jusqu’à la Reconstruction après la guerre de Sécession. Les élèves analysent les personnes, les événements et les idées qui ont façonné les États-Unis et développent de solides compétences en pensée historique et en analyse de sources primaires, à un niveau avancé d’exigence.",
+    sup:["Classeur de 1 pouce","Feuilles mobiles (grands carreaux ou lignées)","Articles courants que les élèves apportent déjà dans leurs cours : crayons, gommes, un taille-crayon manuel, des crayons de couleur et des stylos (pas besoin d’une trousse séparée juste pour ce cours)"]},
+
+  ar:{name:"العربية (Arabic)",dir:"rtl",oh:"اليوم المفتوح",teacher:"المعلم",room:"الغرفة",email:"البريد الإلكتروني",
+    hDesc:"وصف المادة",hSup:"المستلزمات المطلوبة",lang:"اللغة",foot:"Liberty Middle School — هيا يا Eagles!",
+    desc:"استعراض لتاريخ الولايات المتحدة من عصر الاستكشاف والاستعمار حتى فترة إعادة الإعمار بعد الحرب الأهلية. يحلّل الطلاب الأشخاص والأحداث والأفكار التي شكّلت الولايات المتحدة، ويطوّرون مهارات قوية في التفكير التاريخي وتحليل المصادر الأولية بمستوى متقدّم من الدقة.",
+    sup:["مصنّف بحجم 1 بوصة","أوراق منفصلة (مسطّرة عريضة أو جامعية)","أدوات شائعة يحملها الطلاب بالفعل إلى صفوفهم: أقلام رصاص، ممحاة، مبراة يدوية، أقلام تلوين، وأقلام حبر (لا حاجة لمقلمة منفصلة لهذا الصف فقط)"]},
+
+  fa:{name:"فارسی (Persian)",dir:"rtl",oh:"روز بازدید (اوپن هاوس)",teacher:"معلم",room:"کلاس",email:"ایمیل",
+    hDesc:"توضیح درس",hSup:"وسایل مورد نیاز",lang:"زبان",foot:"Liberty Middle School — پیش به سوی Eagles!",
+    desc:"مروری بر تاریخ ایالات متحده از دوران اکتشاف و استعمار تا دورهٔ بازسازی پس از جنگ داخلی. دانش‌آموزان افراد، رویدادها و اندیشه‌هایی را که ایالات متحده را شکل داده‌اند تحلیل می‌کنند و مهارت‌های قوی در تفکر تاریخی و تحلیل منابع دست‌اول را در سطحی پیشرفته پرورش می‌دهند.",
+    sup:["زونکن ۱ اینچی","کاغذ تک‌برگ (خط‌دار پهن یا دانشگاهی)","وسایل رایجی که دانش‌آموزان از قبل به کلاس‌ها می‌آورند: مداد، پاک‌کن، تراش دستی، مداد رنگی و خودکار (نیازی به جامدادی جداگانه فقط برای این کلاس نیست)"]},
+
+  zh:{name:"中文 (Chinese / Mandarin)",dir:"ltr",oh:"开放日",teacher:"教师",room:"教室",email:"电子邮件",
+    hDesc:"课程简介",hSup:"需要携带的用品",lang:"语言",foot:"Liberty Middle School — Eagles 加油！",
+    desc:"本课程概览美国历史，从探索与殖民时期一直到内战后的重建时期。学生将分析塑造美国的人物、事件和思想，并在更高的严谨程度上培养扎实的历史思维和原始资料分析能力。",
+    sup:["1英寸活页夹","活页纸（宽行距或大学行距）","学生平时各科都会携带的常用物品：铅笔、橡皮、手动卷笔刀、彩色铅笔和钢笔（本课程无需单独的文具袋）"]},
+
+  vi:{name:"Tiếng Việt (Vietnamese)",dir:"ltr",oh:"Ngày Hội Mở Cửa",teacher:"Giáo viên",room:"Phòng",email:"Email",
+    hDesc:"Mô tả khóa học",hSup:"Vật dụng cần mang theo",lang:"Ngôn ngữ",foot:"Liberty Middle School — Cố lên Eagles!",
+    desc:"Khái quát về lịch sử Hoa Kỳ, từ thời kỳ thám hiểm và thuộc địa cho đến thời kỳ Tái thiết sau Nội chiến. Học sinh phân tích những con người, sự kiện và tư tưởng đã định hình Hoa Kỳ, đồng thời phát triển kỹ năng tư duy lịch sử và phân tích nguồn tư liệu gốc vững vàng ở mức độ nâng cao.",
+    sup:["Bìa còng 1 inch","Giấy rời (kẻ dòng rộng hoặc kiểu đại học)","Những vật dụng thông thường mà học sinh đã mang đến các lớp: bút chì, tẩy, gọt bút chì cầm tay, bút chì màu và bút mực (không cần túi đựng riêng chỉ cho lớp này)"]},
+
+  hi:{name:"हिन्दी (Hindi)",dir:"ltr",oh:"ओपन हाउस",teacher:"शिक्षक",room:"कक्ष",email:"ईमेल",
+    hDesc:"पाठ्यक्रम विवरण",hSup:"लाने योग्य सामग्री",lang:"भाषा",foot:"Liberty Middle School — गो ईगल्स!",
+    desc:"अमेरिकी इतिहास का एक सर्वेक्षण, अन्वेषण और उपनिवेशीकरण से लेकर गृहयुद्ध के बाद पुनर्निर्माण काल तक। छात्र उन लोगों, घटनाओं और विचारों का विश्लेषण करते हैं जिन्होंने संयुक्त राज्य अमेरिका को आकार दिया, और उन्नत स्तर की कठोरता के साथ मज़बूत ऐतिहासिक-चिंतन और प्राथमिक-स्रोत कौशल विकसित करते हैं।",
+    sup:["1 इंच का बाइंडर","खुले पन्ने (चौड़ी या कॉलेज लाइन वाले)","सामान्य चीज़ें जो छात्र पहले से ही सभी कक्षाओं में लाते हैं: पेंसिल, रबर, एक हाथ वाला शार्पनर, रंगीन पेंसिलें और पेन (सिर्फ़ इस कक्षा के लिए अलग पाउच की ज़रूरत नहीं)"]},
+
+  gu:{name:"ગુજરાતી (Gujarati)",dir:"ltr",oh:"ઓપન હાઉસ",teacher:"શિક્ષક",room:"વર્ગખંડ",email:"ઈમેલ",
+    hDesc:"અભ્યાસક્રમ વર્ણન",hSup:"લાવવાની સામગ્રી",lang:"ભાષા",foot:"Liberty Middle School — ગો ઈગલ્સ!",
+    desc:"શોધ અને વસાહતીકરણથી લઈને ગૃહયુદ્ધ પછીના પુનર્નિર્માણ સુધીના અમેરિકન ઇતિહાસનું સર્વેક્ષણ. વિદ્યાર્થીઓ યુનાઇટેડ સ્ટેટ્સને ઘડનારા લોકો, ઘટનાઓ અને વિચારોનું વિશ્લેષણ કરે છે અને ઉન્નત સ્તરની કઠોરતા સાથે મજબૂત ઐતિહાસિક-વિચારસરણી અને પ્રાથમિક-સ્રોત કૌશલ્યો વિકસાવે છે.",
+    sup:["1 ઇંચનું બાઈન્ડર","છૂટા પાનાં (પહોળી કે કૉલેજ લાઇનવાળા)","સામાન્ય વસ્તુઓ જે વિદ્યાર્થીઓ પહેલેથી બધા વર્ગોમાં લાવે છે: પેન્સિલ, રબર, હાથનું શાર્પનર, રંગીન પેન્સિલ અને પેન (ફક્ત આ વર્ગ માટે અલગ પાઉચની જરૂર નથી)"]},
+
+  mr:{name:"मराठी (Marathi)",dir:"ltr",oh:"ओपन हाऊस",teacher:"शिक्षक",room:"वर्ग",email:"ईमेल",
+    hDesc:"अभ्यासक्रम वर्णन",hSup:"आणायचे साहित्य",lang:"भाषा",foot:"Liberty Middle School — गो ईगल्स!",
+    desc:"शोध आणि वसाहतीकरणापासून ते यादवी युद्धानंतरच्या पुनर्रचनेपर्यंतच्या अमेरिकन इतिहासाचे सर्वेक्षण. विद्यार्थी अमेरिकेला घडवणाऱ्या व्यक्ती, घटना आणि विचारांचे विश्लेषण करतात आणि प्रगत पातळीच्या काटेकोरपणासह भक्कम ऐतिहासिक-विचार आणि प्राथमिक-स्रोत कौशल्ये विकसित करतात.",
+    sup:["1 इंचाचा बाइंडर","सुटी पाने (रुंद किंवा कॉलेज रेघांची)","विद्यार्थी आधीच सर्व वर्गांत आणतात अशा सामान्य वस्तू: पेन्सिली, खोडरबर, हातातील शार्पनर, रंगीत पेन्सिली आणि पेन (फक्त या वर्गासाठी वेगळ्या पाउचची गरज नाही)"]},
+
+  ta:{name:"தமிழ் (Tamil)",dir:"ltr",oh:"ஓபன் ஹவுஸ்",teacher:"ஆசிரியர்",room:"அறை",email:"மின்னஞ்சல்",
+    hDesc:"பாட விவரம்",hSup:"கொண்டு வர வேண்டிய பொருட்கள்",lang:"மொழி",foot:"Liberty Middle School — கோ ஈகிள்ஸ்!",
+    desc:"ஆய்வு மற்றும் காலனியாக்கம் முதல் உள்நாட்டுப் போருக்குப் பிந்தைய மறுகட்டமைப்பு வரையிலான அமெரிக்க வரலாற்றின் ஒரு பொதுப்பார்வை. மாணவர்கள் அமெரிக்காவை வடிவமைத்த மக்கள், நிகழ்வுகள் மற்றும் கருத்துகளை பகுப்பாய்வு செய்து, மேம்பட்ட நிலைக் கடினத்தன்மையுடன் வலுவான வரலாற்றுச் சிந்தனை மற்றும் முதன்மை ஆதாரத் திறன்களை வளர்க்கிறார்கள்.",
+    sup:["1 அங்குல பைண்டர்","தனித் தாள்கள் (அகலமான அல்லது கல்லூரி கோடிட்ட)","மாணவர்கள் ஏற்கனவே எல்லா வகுப்புகளுக்கும் எடுத்து வரும் பொதுவான பொருட்கள்: பென்சில்கள், அழிப்பான்கள், கை கூர்மையாக்கி, வண்ணப் பென்சில்கள் மற்றும் பேனாக்கள் (இந்த வகுப்புக்கு மட்டும் தனிப் பை தேவையில்லை)"]},
+
+  te:{name:"తెలుగు (Telugu)",dir:"ltr",oh:"ఓపెన్ హౌస్",teacher:"ఉపాధ్యాయుడు",room:"గది",email:"ఇమెయిల్",
+    hDesc:"కోర్సు వివరణ",hSup:"తీసుకురావాల్సిన సామాగ్రి",lang:"భాష",foot:"Liberty Middle School — గో ఈగిల్స్!",
+    desc:"అన్వేషణ మరియు వలసీకరణ నుండి అంతర్యుద్ధం తర్వాతి పునర్నిర్మాణం వరకు అమెరికా చరిత్ర యొక్క ఒక సమీక్ష. విద్యార్థులు యునైటెడ్ స్టేట్స్‌ను తీర్చిదిద్దిన వ్యక్తులు, సంఘటనలు మరియు ఆలోచనలను విశ్లేషిస్తారు మరియు ఉన్నత స్థాయి కఠినత్వంతో బలమైన చారిత్రక ఆలోచన మరియు ప్రాథమిక మూల నైపుణ్యాలను పెంపొందించుకుంటారు.",
+    sup:["1 అంగుళం బైండర్","విడి కాగితాలు (వెడల్పు లేదా కళాశాల గీతలు)","విద్యార్థులు ఇప్పటికే అన్ని తరగతులకు తీసుకువచ్చే సాధారణ వస్తువులు: పెన్సిల్స్, ఎరేజర్లు, చేతి షార్పనర్, రంగు పెన్సిల్స్ మరియు పెన్నులు (ఈ తరగతి కోసం మాత్రమే ప్రత్యేక సంచి అవసరం లేదు)"]},
+
+  tr:{name:"Türkçe (Turkish)",dir:"ltr",oh:"Tanıtım Günü",teacher:"Öğretmen",room:"Derslik",email:"E-posta",
+    hDesc:"Ders Açıklaması",hSup:"Getirilecek Malzemeler",lang:"Dil",foot:"Liberty Middle School — Haydi Eagles!",
+    desc:"Keşif ve kolonileşmeden İç Savaş sonrası Yeniden Yapılanma dönemine kadar Amerikan tarihine genel bir bakış. Öğrenciler, Amerika Birleşik Devletleri’ni şekillendiren insanları, olayları ve fikirleri analiz eder ve ileri düzeyde bir titizlikle güçlü tarihsel düşünme ve birincil kaynak becerileri geliştirir.",
+    sup:["1 inçlik klasör","Föy kâğıdı (geniş veya üniversite çizgili)","Öğrencilerin tüm derslere zaten getirdiği yaygın malzemeler: kurşun kalemler, silgiler, el kalemtıraşı, boya kalemleri ve tükenmez kalemler (yalnızca bu ders için ayrı bir kalemlik gerekmez)"]},
+
+  no:{name:"Norsk (Norwegian)",dir:"ltr",oh:"Åpen dag",teacher:"Lærer",room:"Rom",email:"E-post",
+    hDesc:"Emnebeskrivelse",hSup:"Utstyr å ta med",lang:"Språk",foot:"Liberty Middle School — Heia Eagles!",
+    desc:"En oversikt over amerikansk historie, fra utforskning og kolonisering til gjenoppbyggingen etter borgerkrigen. Elevene analyserer menneskene, hendelsene og ideene som formet USA, og utvikler sterke ferdigheter i historisk tenkning og arbeid med primærkilder på et avansert nivå.",
+    sup:["1-tommers perm","Løse ark (bredlinjet eller vanlig linjert)","Vanlige ting elevene allerede tar med til alle fag: blyanter, viskelær, en håndholdt blyantspisser, fargeblyanter og penner (ikke behov for eget pennal bare for dette faget)"]},
+};
+
+const DISC = {
+  en:"Translations are provided to help families and may not be exact. The English version is the official one; please contact the teacher with any questions.",
+  es:"Las traducciones se ofrecen para ayudar a las familias y pueden no ser exactas. La versión en inglés es la oficial; comuníquese con el maestro si tiene preguntas.",
+  pt:"As traduções são fornecidas para ajudar as famílias e podem não ser exatas. A versão em inglês é a oficial; entre em contato com o professor em caso de dúvidas.",
+  fr:"Les traductions sont fournies pour aider les familles et peuvent ne pas être exactes. La version anglaise fait foi ; veuillez contacter l’enseignant pour toute question.",
+  ar:"تُقدَّم الترجمات لمساعدة الأسر وقد لا تكون دقيقة تمامًا. النسخة الإنجليزية هي النسخة الرسمية؛ يُرجى التواصل مع المعلم لأي استفسار.",
+  fa:"ترجمه‌ها برای کمک به خانواده‌ها ارائه شده‌اند و ممکن است دقیق نباشند. نسخهٔ انگلیسی نسخهٔ رسمی است؛ برای هر پرسشی لطفاً با معلم تماس بگیرید.",
+  zh:"翻译仅为方便家长提供，可能不完全准确。英文版本为正式版本；如有疑问，请联系老师。",
+  vi:"Bản dịch được cung cấp để hỗ trợ các gia đình và có thể không hoàn toàn chính xác. Bản tiếng Anh là bản chính thức; vui lòng liên hệ giáo viên nếu có thắc mắc.",
+  hi:"ये अनुवाद परिवारों की सहायता के लिए दिए गए हैं और पूर्णतः सटीक नहीं हो सकते। अंग्रेज़ी संस्करण ही आधिकारिक है; किसी भी प्रश्न के लिए कृपया शिक्षक से संपर्क करें।",
+  gu:"આ અનુવાદો પરિવારોને મદદ કરવા માટે આપવામાં આવ્યા છે અને સંપૂર્ણ ચોક્કસ ન પણ હોય. અંગ્રેજી આવૃત્તિ સત્તાવાર છે; કોઈ પ્રશ્ન હોય તો કૃપા કરીને શિક્ષકનો સંપર્ક કરો.",
+  mr:"हे अनुवाद कुटुंबांना मदत करण्यासाठी दिले आहेत आणि ते पूर्णपणे अचूक नसू शकतात. इंग्रजी आवृत्ती अधिकृत आहे; काही प्रश्न असल्यास कृपया शिक्षकांशी संपर्क साधा.",
+  ta:"இந்த மொழிபெயர்ப்புகள் குடும்பங்களுக்கு உதவ வழங்கப்படுகின்றன, முழுமையாகத் துல்லியமாக இருக்காது. ஆங்கிலப் பதிப்பே அதிகாரப்பூர்வமானது; ஏதேனும் கேள்விகளுக்கு ஆசிரியரைத் தொடர்பு கொள்ளவும்.",
+  te:"ఈ అనువాదాలు కుటుంబాలకు సహాయంగా అందించబడ్డాయి, పూర్తిగా కచ్చితంగా ఉండకపోవచ్చు. ఆంగ్ల వెర్షన్ అధికారికమైనది; ప్రశ్నలుంటే దయచేసి ఉపాధ్యాయుడిని సంప్రదించండి.",
+  tr:"Çeviriler ailelere yardımcı olmak için sunulmuştur ve tam olarak doğru olmayabilir. İngilizce sürüm resmi olandır; sorularınız için lütfen öğretmenle iletişime geçin.",
+  no:"Oversettelsene er ment som en hjelp til familiene og er kanskje ikke helt nøyaktige. Den engelske versjonen er den offisielle; ta gjerne kontakt med læreren ved spørsmål.",
+};
+
+const ORDER = ["en","es","ar","zh","fa","fr","gu","hi","mr","no","pt","ta","te","tr","vi"];
+
+const sel = document.getElementById("lang");
+ORDER.forEach(code=>{
+  const o=document.createElement("option");
+  o.value=code; o.textContent=T[code].name; sel.appendChild(o);
+});
+
+function apply(code){
+  const t=T[code]||T.en;
+  const sheet=document.getElementById("sheet");
+  sheet.setAttribute("dir",t.dir);
+  sheet.setAttribute("lang",code);
+  document.getElementById("oh").textContent=t.oh;
+  document.getElementById("kTeacher").textContent=t.teacher;
+  document.getElementById("kRoom").textContent=t.room;
+  document.getElementById("kEmail").textContent=t.email;
+  document.getElementById("hDesc").textContent=t.hDesc;
+  document.getElementById("hSup").textContent=t.hSup;
+  document.getElementById("desc").textContent=t.desc;
+  document.getElementById("footText").textContent=t.foot;
+  document.getElementById("langLabel").textContent=t.lang;
+  const disc=document.getElementById("disclaimer");
+  disc.textContent=DISC[code]||DISC.en; disc.setAttribute("dir",t.dir);
+  const ul=document.getElementById("supplies"); ul.innerHTML="";
+  t.sup.forEach(s=>{const li=document.createElement("li");li.textContent=s;ul.appendChild(li);});
+}
+
+sel.addEventListener("change",e=>apply(e.target.value));
+apply("en");
+</script>
+</body>
+</html>
